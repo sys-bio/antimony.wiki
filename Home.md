@@ -5,28 +5,37 @@
 #### v2.12, August, 2019, by Lucian Smith
 
 ### Table of contents
-  - [Introduction](#intro)
-  - [What's New](#whatsnew)
-  - [Species and Reactions](#speciesrxns)
+  - [Introduction](#introduction)
+  - [What's New](#whats-new)
+  - [Simulating Models](#simulating-models)
+  - [Species and Reactions](#species-and-reactions)
+      - [Substance-only species](#substance-only-species)
   - [Modules](#modules)
-      - [Module conversion factors](#convfactors)
-      - [Submodel deletions](#deletions)
-  - [Constant and variable symbols](#constvar)
+      - [Module conversion factors](#module-conversion-factors)
+      - [Submodel deletions](#submodel-deletions)
+  - [Constant and variable symbols](#constant-and-variable-symbols)
   - [Compartments](#compartments)
   - [Events](#events)
-  - [Assignment Rules](#asntrules)
-  - [Rate Rules](#raterules)
-  - [Display Names](#display)
+  - [Assignment Rules](#assignment-rules)
+  - [Rate Rules](#rate-rules)
+  - [Signals](#signals)
+      - [Step input](#step-input)
+      - [Ramp](#ramp)
+      - [Ramp then stop](#ramp-then-stop)
+      - [Pulse](#pulse)
+      - [Sinusoidal input](#sinusoidal-input)
+  - [Display Names](#display-names)
   - [Comments](#comments)
   - [Units](#units)
-  - [DNA Strands](#dna)
+  - [DNA Strands](#dna-strands)
   - [Interactions](#interactions)
-  - [Function Definitions](#functions)
-  - [Other files](#files)
-  - [Importing and Exporting Antimony Models](#importexport)
-  - [Appendix: Converting between SBML and Antimony](#conversion)
+  - [Function Definitions](#function-definitions)
+  - [Other files](#other-files)
+  - [Importing and Exporting Antimony Models](#importing-and-exporting-antimony-models)
+  - [Appendix: Converting between SBML and Antimony](#appendix-converting-between-sbml-and-antimony)
+  - [Further reading](#further-reading)
 
-### [Introduction](#intro)
+### Introduction
 
 Since the advent of SBML (the Systems Biology Markup Language) computer
 models of biological systems have been able to be transferred easily
@@ -63,7 +72,7 @@ include the ability to:
     rates to downstream elements, and inherit and modify reaction rates
     from upstream elements.
 
-### [What's New](#whatsnew)
+### What's New
 
 The 2.12 release added the ability to save extra 'annotation-like'
 elements from the 'distributions' SBML package, and fixed numerous bugs
@@ -133,8 +142,6 @@ CellML's hierarchy, translated to accommodate their 'black box'
 requirements.
 
 ## Simulating Models
-
-#### Simulating Models
 
 Antimony models can be converted into a `RoadRunner` instance, which can
 be used to simulate the model. The function `loada` converts Antimony
@@ -282,6 +289,24 @@ this is not required. A complete (if simple) model
     S1 = 30.4;
     E = 1.2;
     ES = 2.1;
+
+#### Substance-only species
+
+In SBML, species can be defined such that when their ID is used in math,
+that symbol means either 'the concentration of the species' or 'the
+amount of the species'. In Antimony, by default, a species symbol is
+defined as meaning its concentration. However, it can be defined to mean
+the amount by using the 'substanceOnly' keyword:
+
+      substanceOnly species S1;
+
+Now, whenever 'S1' is used in the model, it is a reference to the
+species amount, and not its concentration. Defining an initial amount is
+still accomplished with the same syntax:
+
+      S1 = 2.5/C1;
+
+
 
 ### Modules
 
@@ -649,22 +674,6 @@ output as:
       pH = 8.2;
       k1 = -log10(pH);
       k2 = -log10(pH);
-
-### Substance-only species
-
-In SBML, species can be defined such that when their ID is used in math,
-that symbol means either 'the concentration of the species' or 'the
-amount of the species'. In Antimony, by default, a species symbol is
-defined as meaning its concentration. However, it can be defined to mean
-the amount by using the 'substanceOnly' keyword:
-
-      substanceOnly species S1;
-
-Now, whenever 'S1' is used in the model, it is a reference to the
-species amount, and not its concentration. Defining an initial amount is
-still accomplished with the same syntax:
-
-      S1 = 2.5/C1;
 
 ### Compartments
 
