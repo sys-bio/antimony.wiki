@@ -1,8 +1,14 @@
-# Antimony
+Antimony Reference
+==================
 
-## A human-readable, human-writable, model definition language
+Different authoring tools have different ways of allowing the user to
+build models, and these approaches have individual advantages and
+disadvantages. In Antimony, the main approach to building models is to
+use a human-readable, text-based definition language, designed to
+interconvert between the SBML standard and a shorthand form that allows
+editing without the structure and overhead of working with XML directly.
+This guide will show you the intricacies of working with Antimony.
 
-#### v2.12, August, 2019, by Lucian Smith
 
 ## Table of contents
   - [Background](#background)
@@ -12,6 +18,7 @@
     - [Comments](#comments)
     - [Reactions](#reactions)
     - [Rate Laws and Initializing Values](#rate-laws-and-initializing-values)
+    - [Defining parameters, species, and compartments](#defining-parameters-species-and-compartments)
     - [Boundary Species](#boundary-species)
     - [Compartments](#compartments)
     - [Assignments](#assignments)
@@ -40,7 +47,6 @@
     - [Assignment Rules](#assignment-rules)
     - [Rate Rules](#rate-rules)
     - [Display Names](#display-names)
-    - [Comments](#comments)
     - [Units](#units)
     - [DNA Strands](#dna-strands)
     - [Interactions](#interactions)
@@ -77,16 +83,14 @@ features we feel will be generally applicable, and some new features
 that are designed to aid the creation of genetic networks specifically.
 Antimony is available as a library and a Python package.
 
-Antimony is the main method of building models in Tellurium. Its main
-features include:
+Antimony is the main method of building models in
+[Tellurium](http://tellurium.analogmachine.org/), and can
+be used in other contexts as well. Its main features include:
 
   - Easily define species, reactions, compartments, events, and other
     elements of a biological model.
   - Package and re-use models as modules with defined or implied
     interfaces.
-  - Create 'DNA strand' elements, which can pass reaction rates to
-    downstream elements, and inherit and modify reaction rates from
-    upstream elements.
 
 ## Change Log
 
@@ -292,6 +296,24 @@ Reactions can be defined with a wide variety of rate laws
       n = 4
     end
 
+### Defining parameters, species, and compartments.
+
+By default, any named element in an Antimony model is translated as
+an SBML 'parameter'.  If it is used in a reaction, it is translated
+as a species.  If one element is 'in' a second element, the second
+element becomes a compartment.
+
+However, it is possible to define any element as a species or 
+compartment directly when they do not appear in those contexts:
+
+    p = 3
+    species s = 4
+    compartment c = 5
+If, for example, a species is changing due to a rate rule and does
+not appear in a reaction, you must declare it to be a species:
+
+    species S1 = 1.3
+    S1' = 0.4
 ### Boundary Species
 
 Boundary species are those species which are unaffected by the model.
@@ -559,7 +581,7 @@ that occurs at time = 20 with a magnitude of f. A trigger is used to set
 a trigger variable alpha which is used to initate the step input in an
 assignment expression.
 
-``` sourceCode python
+```
 $Xo -> S1; k1*Xo;
 S1 -> $X1; k2*S1;
 
@@ -571,7 +593,7 @@ at time > 20:
     alpha = 1
 ```
 
-![image](images/antimony_0.png)
+![Step Input](images/antimony_0.png)
 
 ### Ramp
 
@@ -590,7 +612,7 @@ at time > 20:
     p1 = 1
 ```
 
-![image](images/antimony_1.png)
+![Ramp](images/antimony_1.png)
 
 ### Ramp then Stop
 
@@ -613,7 +635,7 @@ at time > 40:
     p2 = 1
 ```
 
-![image](images/antimony_2.png)
+![Ramp Then Stop](images/antimony_2.png)
 
 ### Pulse
 
@@ -635,7 +657,7 @@ at time > 40:
     p2 = 0
 ```
 
-![image](images/antimony_3.png)
+![Pulse](images/antimony_3.png)
 
 ### Sinusoidal Input
 
@@ -654,7 +676,7 @@ at time > 20:
     p1 = 1
 ```
 
-![image](images/antimony_4.png)
+![Sinusoidal Input](images/antimony_4.png)
 
 
 ## Language Reference
@@ -1350,21 +1372,6 @@ by using the 'is' keyword and putting the name in quotes:
 
     A.k1 is "reaction rate k1";
     S34  is "Ethyl Alcohol";
-
-### Comments
-
-Comments in Antimony can be made on one line with `//[comments]`, or on
-multiple lines with `/* [comments] */`. You may also use python-style
-comments with `#[comments]`.
-
-    /* The following initializations were
-       taken from the literature */
-    X=3; //Taken from Galdziki, et al.
-    Y=4; //Taken from Rutherford, et al.
-    Z=5; # A python comment.
-
-Comments are not translated to SBML or CellML, and will be lost if
-round-tripped through those languages.
 
 ### Units
 
